@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Attendance | HRMS</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: Arial;
+}
+
+body {
+    display: flex;
+    background: #f1f5f9;
+}
+
+/* SIDEBAR */
+.sidebar {
+    width: 240px;
+    height: 100vh;
+    background: #1e293b;
+    color: white;
+    position: fixed;
+    transition: 0.3s;
+    z-index: 1000;
+}
+
+.sidebar h2 {
+    text-align: center;
+    padding: 20px;
+}
+
+.sidebar ul {
+    list-style: none;
+}
+
+.sidebar ul li {
+    padding: 15px 20px;
+}
+
+.sidebar ul li a {
+    color: white;
+    text-decoration: none;
+    display: block;
+}
+
+.sidebar ul li:hover {
+    background: #f97316;
+}
+
+/* TOGGLE BUTTON */
+.toggle-btn {
+    display: none;
+    position: fixed;
+    top: 15px;
+    left: 15px;
+    background: #1e293b;
+    color: white;
+    padding: 10px;
+    border-radius: 5px;
+    z-index: 1100;
+    cursor: pointer;
+}
+
+/* MAIN */
+.main {
+    margin-left: 240px;
+    padding: 20px;
+    width: 100%;
+}
+
+/* HEADER */
+.header {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    margin-bottom: 20px;
+}
+
+/* BUTTON */
+button {
+    padding: 10px 20px;
+    margin: 10px 10px 20px 0;
+    background: #f97316;
+    border: none;
+    color: white;
+    border-radius: 5px;
+    cursor: pointer;
+}
+
+/* SUMMARY CARDS */
+.summary {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px,1fr));
+    gap: 15px;
+    margin-bottom: 20px;
+}
+
+.card {
+    background: white;
+    padding: 20px;
+    border-radius: 10px;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+}
+
+/* CALENDAR */
+.calendar {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 8px;
+    margin-bottom: 20px;
+}
+
+.day {
+    background: white;
+    padding: 12px;
+    text-align: center;
+    border-radius: 6px;
+}
+
+.present {
+    background: #22c55e;
+    color: white;
+}
+
+/* TABLE */
+.table-container {
+    overflow-x: auto;
+}
+
+table {
+    width: 100%;
+    background: white;
+    border-collapse: collapse;
+    min-width: 500px;
+}
+
+th, td {
+    padding: 12px;
+    text-align: center;
+}
+
+th {
+    background: #1e293b;
+    color: white;
+}
+
+/* MOBILE */
+@media (max-width:768px){
+
+    .toggle-btn {
+        display: block;
+    }
+
+    .sidebar {
+        left: -240px;
+    }
+
+    .sidebar.active {
+        left: 0;
+    }
+
+    .main {
+        margin-left: 0;
+        padding: 15px;
+    }
+
+    .calendar {
+        grid-template-columns: repeat(4, 1fr);
+    }
+
+    .header h2 {
+        font-size: 18px;
+    }
+
+    button {
+        width: 100%;
+        margin-bottom: 10px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<!-- TOGGLE BUTTON -->
+<div class="toggle-btn" onclick="toggleSidebar()">☰</div>
+
+<!-- SIDEBAR -->
+<div class="sidebar" id="sidebar">
+    <h2>HRMS</h2>
+    <ul>
+        <li><a href="./index.html">Dashboard</a></li>
+        <li><a href="./myprofile.html">My Profile</a></li>
+        <li><a href="./attendance.html">Attendance</a></li>
+        <li><a href="./leave.html">Leave</a></li>
+        <li><a href="./salary.html">Salary</a></li>
+        <li><a href="./payslip.html">Payslip</a></li>
+        <li><a href="./reimbursements.html">Reimbursements</a></li>
+        <li><a href="../login.html">Logout</a></li>
+    </ul>
+</div>
+
+<!-- MAIN -->
+<div class="main">
+
+<div class="header">
+    <h2 >Attendance</h2>
+</div>
+
+<button onclick="checkIn()">Check In</button>
+<button onclick="checkOut()">Check Out</button>
+
+<!-- SUMMARY -->
+<div class="summary">
+    <div class="card">Total Days: <b id="totalDays"></b></div>
+    <div class="card">Present: <b id="presentDays"></b></div>
+    <div class="card">Remaining: <b id="remainingDays"></b></div>
+</div>
+
+<!-- CALENDAR -->
+<div id="calendar" class="calendar"></div>
+
+<!-- TABLE -->
+<div class="table-container">
+<table id="table">
+<tr>
+<th>Date</th>
+<th>Check In</th>
+<th>Check Out</th>
+</tr>
+</table>
+</div>
+
+</div>
+
+<script>
+let attendance = JSON.parse(localStorage.getItem("attendance")) || [];
+
+function toggleSidebar(){
+    document.getElementById("sidebar").classList.toggle("active");
+}
+
+function formatDate(d){
+    return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate();
+}
+
+function getTime(){
+    return new Date().toLocaleTimeString();
+}
+
+function checkIn(){
+    let today = formatDate(new Date());
+
+    if(attendance.find(a => a.date === today)){
+        alert("Already checked in!");
+        return;
+    }
+
+    attendance.push({ date: today, checkIn: getTime(), checkOut: "-" });
+
+    localStorage.setItem("attendance", JSON.stringify(attendance));
+    renderAll();
+}
+
+function checkOut(){
+    let today = formatDate(new Date());
+
+    let record = attendance.find(a => a.date === today);
+
+    if(!record){
+        alert("Check in first!");
+        return;
+    }
+
+    record.checkOut = getTime();
+
+    localStorage.setItem("attendance", JSON.stringify(attendance));
+    renderAll();
+}
+
+function renderTable(){
+    let table = document.getElementById("table");
+
+    table.innerHTML = `
+    <tr>
+        <th>Date</th>
+        <th>Check In</th>
+        <th>Check Out</th>
+    </tr>`;
+
+    attendance.forEach(a=>{
+        table.innerHTML += `
+        <tr>
+            <td>${a.date}</td>
+            <td>${a.checkIn}</td>
+            <td>${a.checkOut}</td>
+        </tr>`;
+    });
+}
+
+function renderCalendar(){
+    let cal = document.getElementById("calendar");
+    cal.innerHTML = "";
+
+    let today = new Date();
+    let year = today.getFullYear();
+    let month = today.getMonth();
+
+    let days = new Date(year, month+1, 0).getDate();
+
+    for(let i=1;i<=days;i++){
+        let dateStr = year+"-"+(month+1)+"-"+i;
+
+        let div = document.createElement("div");
+        div.classList.add("day");
+        div.innerText = i;
+
+        if(attendance.find(a=>a.date === dateStr)){
+            div.classList.add("present");
+        }
+
+        cal.appendChild(div);
+    }
+}
+
+function calculateSummary(){
+    let today = new Date();
+    let year = today.getFullYear();
+    let month = today.getMonth();
+
+    let totalDays = new Date(year, month+1, 0).getDate();
+
+    let present = attendance.filter(a=>{
+        let d = new Date(a.date);
+        return d.getMonth() === month;
+    }).length;
+
+    document.getElementById("totalDays").innerText = totalDays;
+    document.getElementById("presentDays").innerText = present;
+    document.getElementById("remainingDays").innerText = totalDays - present;
+}
+
+function renderAll(){
+    renderTable();
+    renderCalendar();
+    calculateSummary();
+}
+
+renderAll();
+</script>
+
+</body>
+</html>

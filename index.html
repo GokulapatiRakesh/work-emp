@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Employee Dashboard | HRMS</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: Arial, sans-serif;
+}
+
+body {
+    display: flex;
+    background-color: #f1f5f9;
+}
+
+/* SIDEBAR */
+.sidebar {
+    width: 240px;
+    height: 100vh;
+    background-color: #1e293b;
+    color: white;
+    position: fixed;
+    transition: 0.3s;
+    z-index: 1000;
+}
+
+.sidebar h2 {
+    text-align: center;
+    padding: 20px;
+}
+
+.sidebar ul {
+    list-style: none;
+}
+
+.sidebar ul li {
+    padding: 15px 20px;
+}
+
+.sidebar ul li a {
+    color: white;
+    text-decoration: none;
+    display: block;
+}
+
+.sidebar ul li:hover {
+    background-color: #f97316;
+}
+
+/* TOGGLE BUTTON */
+.toggle-btn {
+    display: none;
+    position: fixed;
+    top: 15px;
+    left: 15px;
+    background: #1e293b;
+    color: white;
+    padding: 10px;
+    border-radius: 5px;
+    z-index: 1100;
+    cursor: pointer;
+}
+
+/* MAIN */
+.main {
+    margin-left: 240px;
+    width: 100%;
+}
+
+/* HEADER */
+.header {
+    background-color: white;
+    padding: 15px 20px;
+    display: flex;
+    justify-content: space-between;
+    box-shadow: 0px 2px 5px rgba(0,0,0,0.1);
+}
+
+/* CARDS */
+.cards {
+    display: flex;
+    gap: 20px;
+    padding: 20px;
+}
+
+.card {
+    flex: 1;
+    background: white;
+    padding: 20px;
+    border-radius: 10px;
+    box-shadow: 0px 4px 10px rgba(0,0,0,0.1);
+    text-align: center;
+}
+
+.card h4 {
+    margin-bottom: 10px;
+    color: #64748b;
+}
+
+.card p {
+    font-size: 20px;
+    font-weight: bold;
+}
+
+/* STATUS */
+.present { color: green; font-weight: bold; }
+.pending { color: orange; font-weight: bold; }
+.completed { color: blue; font-weight: bold; }
+
+/* TABLE */
+.table-section {
+    padding: 20px;
+}
+
+.table-container {
+    overflow-x: auto;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    background: white;
+    min-width: 600px;
+}
+
+table th, table td {
+    padding: 12px;
+    text-align: left;
+}
+
+table th {
+    background-color: #1e293b;
+    color: white;
+}
+
+table tr:nth-child(even) {
+    background-color: #f9fafb;
+}
+
+/* MOBILE (ZOHO STYLE) */
+@media (max-width: 768px){
+
+    .toggle-btn {
+        display: block;
+    }
+
+    .sidebar {
+        left: -240px;
+    }
+
+    .sidebar.active {
+        left: 0;
+    }
+
+    .main {
+        margin-left: 0;
+    }
+
+    .header {
+        flex-direction: column;
+        align-items: center;
+        gap: 10px;
+        text-align: center;
+    }
+
+    .cards {
+        flex-direction: column;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<!-- TOGGLE BUTTON -->
+<div class="toggle-btn" onclick="toggleSidebar()">☰</div>
+
+<!-- SIDEBAR -->
+<div class="sidebar" id="sidebar">
+    <h2>HRMS</h2>
+    <ul>
+        <li><a href="./index.html">Dashboard</a></li>
+        <li><a href="./myprofile.html">My Profile</a></li>
+        <li><a href="./attendance.html">Attendance</a></li>
+        <li><a href="./leave.html">Leave</a></li>
+        <li><a href="./salary.html">Salary</a></li>
+        <li><a href="./payslip.html">Payslip</a></li>
+        <li><a href="./reimbursements.html">Reimbursements</a></li>
+        <li><a href="../login.html">Logout</a></li>
+    </ul>
+</div>
+
+<!-- MAIN -->
+<div class="main">
+
+    <!-- HEADER -->
+    <div class="header">
+        <h3>Employee Dashboard</h3>
+        <p>Welcome, <b>Rakesh</b> 👋 | Employee ID: EMP001</p>
+    </div>
+
+    <!-- CARDS -->
+    <div class="cards">
+        <div class="card">
+            <h4>Total Leaves (This Year)</h4>
+            <p>5 / 12</p>
+        </div>
+
+        <div class="card">
+            <h4>Attendance (This Month)</h4>
+            <p>22 / 24 Days</p>
+        </div>
+
+        <div class="card">
+            <h4>Current Salary</h4>
+            <p>₹30,000</p>
+        </div>
+    </div>
+
+    <!-- TABLE -->
+    <div class="table-section">
+        <h3 style="text-align:center;">Recent Activities</h3>
+
+        <div class="table-container">
+        <table>
+            <tr>
+                <th>Date</th>
+                <th>Activity</th>
+                <th>Status</th>
+            </tr>
+
+            <tr>
+                <td>01 Apr 2026</td>
+                <td>Attendance Marked</td>
+                <td class="present">Present</td>
+            </tr>
+
+            <tr>
+                <td>02 Apr 2026</td>
+                <td>Leave Applied</td>
+                <td class="pending">Pending</td>
+            </tr>
+
+            <tr>
+                <td>03 Apr 2026</td>
+                <td>Salary Credited</td>
+                <td class="completed">Completed</td>
+            </tr>
+        </table>
+        </div>
+    </div>
+
+</div>
+
+<script>
+function toggleSidebar(){
+    document.getElementById("sidebar").classList.toggle("active");
+}
+</script>
+
+</body>
+</html>
